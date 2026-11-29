@@ -41,6 +41,7 @@ RUN ls -lah \
   && make build-cakephp3-all CAKEPHP_SOURCE_DIR=/cakephp \
   && make build-cakephp4-all CAKEPHP_SOURCE_DIR=/cakephp \
   && make build-cakephp5-all CAKEPHP_SOURCE_DIR=/cakephp \
+  && make build-cakephp6-all CAKEPHP_SOURCE_DIR=/cakephp \
   && make build-authentication-all AUTHENTICATION_SOURCE_DIR=/authentication \
   && make build-authorization-all AUTHORIZATION_SOURCE_DIR=/authorization \
   && make build-chronos-all CHRONOS_SOURCE_DIR=/chronos \

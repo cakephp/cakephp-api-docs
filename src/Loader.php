@@ -41,7 +41,7 @@ class Loader
     public function __construct(string $projectPath)
     {
         $this->projectPath = $projectPath;
-        $this->parser = (new ParserFactory())->create(ParserFactory::PREFER_PHP7);
+        $this->parser = (new ParserFactory())->createForNewestSupportedVersion();
     }
 
     /**
