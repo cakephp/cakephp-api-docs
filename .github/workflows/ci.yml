@@ -55,6 +55,7 @@ jobs:
 
       - name: Run regression checks
         run: |
+          php tests/phpdoc.php
           php tests/loader.php
           php tests/generator.php
           php tests/releases.php

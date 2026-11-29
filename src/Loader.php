@@ -61,7 +61,7 @@ class Loader
         $nodes = [];
         $directoryIterator = new RecursiveDirectoryIterator(
             $path,
-            FilesystemIterator::SKIP_DOTS | FilesystemIterator::CURRENT_AS_PATHNAME
+            FilesystemIterator::SKIP_DOTS | FilesystemIterator::CURRENT_AS_PATHNAME,
         );
         foreach (new RecursiveIteratorIterator($directoryIterator) as $filePath) {
             if (preg_match('/\.php$/', $filePath)) {

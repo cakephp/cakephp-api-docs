@@ -24,6 +24,7 @@ use PHPStan\PhpDocParser\Parser\ConstExprParser;
 use PHPStan\PhpDocParser\Parser\PhpDocParser;
 use PHPStan\PhpDocParser\Parser\TokenIterator;
 use PHPStan\PhpDocParser\Parser\TypeParser;
+use PHPStan\PhpDocParser\ParserConfig;
 
 class DocUtil
 {
@@ -69,10 +70,12 @@ class DocUtil
     protected static function init(): void
     {
         if (!static::$initialized) {
-            $exprParser = new ConstExprParser();
-            static::$typeParser = new TypeParser($exprParser);
-            static::$docParser = new PhpDocParser(static::$typeParser, $exprParser);
-            static::$docLexer = new Lexer();
+            $config = new ParserConfig(usedAttributes: []);
+            $exprParser = new ConstExprParser($config);
+            static::$typeParser = new TypeParser($config, $exprParser);
+            static::$docParser = new PhpDocParser($config, static::$typeParser, $exprParser);
+            static::$docLexer = new Lexer($config);
+            static::$initialized = true;
         }
     }
 }
