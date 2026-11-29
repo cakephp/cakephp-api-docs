@@ -35,6 +35,7 @@ use Cake\ApiDocs\Util\PrintUtil;
 use PhpParser\Node\Const_;
 use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Param;
+use PhpParser\Node\PropertyItem;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassConst;
 use PhpParser\Node\Stmt\ClassLike;
@@ -42,7 +43,6 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Function_;
 use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Property;
-use PhpParser\Node\Stmt\PropertyProperty;
 use PhpParser\Node\Stmt\Trait_;
 use PHPStan\PhpDocParser\Ast\PhpDoc\InvalidTagValueNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\MethodTagValueNode;
@@ -181,13 +181,13 @@ class Factory
     /**
      * @param \Cake\ApiDocs\Reflection\ReflectedClassLike $classLike Reflected classLike
      * @param \PhpParser\Node\Stmt\Property $classNode Property node
-     * @param \PhpParser\Node\Stmt\PropertyProperty $propNode Property node
+     * @param \PhpParser\Node\PropertyItem $propNode Property node
      * @return \Cake\ApiDocs\Reflection\ReflectedDefine
      */
     protected function createProperty(
         ReflectedClassLike $classLike,
         Property $classNode,
-        PropertyProperty $propNode
+        PropertyItem $propNode
     ): ReflectedProperty {
         $doc = new DocBlock($classNode->getDocComment()?->getText());
         $source = new Source(

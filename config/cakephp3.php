@@ -2,6 +2,8 @@
 
 return [
     'Project' => [
+        // Early 3.x releases use PHP 5 syntax, including curly-brace string offsets.
+        'phpVersion' => '5.6',
         'namespaces' => 'Cake',
         'sourceDirs' => ['src', 'config'],
         'exclude' => [
@@ -22,6 +24,7 @@ return [
             'project' => 'CakePHP',
             'release' => 'Red Velvet',
             'versions' => [
+                '6.0' => '../6.0/',
                 '5.4' => '../5.4/',
                 '5.3' => '../5.3/',
                 '5.2' => '../5.2/',

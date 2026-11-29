@@ -31,7 +31,7 @@ use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Namespace_;
 use PhpParser\Node\Stmt\Trait_;
 use PhpParser\Node\Stmt\Use_;
-use PhpParser\Node\Stmt\UseUse;
+use PhpParser\Node\UseItem;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitorAbstract;
 
@@ -183,11 +183,11 @@ class FileVisitor extends NodeVisitorAbstract
     }
 
     /**
-     * @param \PhpParser\Node\Stmt\UseUse $use Use node
+     * @param \PhpParser\Node\UseItem $use Use node
      * @param string|null $prefix Group use prefix
      * @return array<string, string>
      */
-    protected function normalizeUse(UseUse $use, ?string $prefix = null): array
+    protected function normalizeUse(UseItem $use, ?string $prefix = null): array
     {
         $name = (string)$use->name;
         if ($prefix) {

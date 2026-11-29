@@ -50,5 +50,8 @@ jobs:
       - name: Composer install
         run: composer install
 
+      - name: Run loader regression checks
+        run: php tests/loader.php
+
       - name: Run PHP CodeSniffer
         run: vendor/bin/phpcs -q --report=checkstyle src/ | cs2pr

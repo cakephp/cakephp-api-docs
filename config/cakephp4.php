@@ -22,6 +22,7 @@ return [
             'project' => 'CakePHP',
             'release' => 'Strawberry',
             'versions' => [
+                '6.0' => '../6.0/',
                 '5.4' => '../5.4/',
                 '5.3' => '../5.3/',
                 '5.2' => '../5.2/',
