@@ -46,7 +46,7 @@ try {
     chdir($originalDirectory);
     $files = new RecursiveIteratorIterator(
         new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
-        RecursiveIteratorIterator::CHILD_FIRST
+        RecursiveIteratorIterator::CHILD_FIRST,
     );
     foreach ($files as $file) {
         if ($file->isDir()) {

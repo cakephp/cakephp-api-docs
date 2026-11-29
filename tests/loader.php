@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use Cake\ApiDocs\Loader;
 use Cake\ApiDocs\Project;
+use PhpParser\Error;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
@@ -57,7 +58,7 @@ SOURCE);
         if (
             !str_contains($error->getMessage(), '/invalid.php') ||
             !str_contains($error->getMessage(), 'line 2') ||
-            !$error->getPrevious() instanceof PhpParser\Error
+            !$error->getPrevious() instanceof Error
         ) {
             throw $error;
         }

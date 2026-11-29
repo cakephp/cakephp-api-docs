@@ -12,6 +12,7 @@ RUN apk add --no-cache \
     php82-bz2 \
     php82-curl \
     php82-dom \
+    php82-iconv \
     php82-intl \
     php82-json \
     php82-mbstring \

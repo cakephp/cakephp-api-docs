@@ -56,7 +56,7 @@ class DocBlock
         array_walk($tags, fn($tag) => $this->tags['template'][] = $tag->value);
 
         $tags = $node->getTagsByName('@var');
-        if ($tags) {
+        if ($tags && !current($tags)->value instanceof InvalidTagValueNode) {
             $this->tags['var'] = current($tags)->value;
         }
 
@@ -69,7 +69,7 @@ class DocBlock
         }
 
         $tags = $node->getTagsByName('@return');
-        if ($tags) {
+        if ($tags && !current($tags)->value instanceof InvalidTagValueNode) {
             $this->tags['return'] = current($tags)->value;
         }
 

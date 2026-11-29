@@ -9,18 +9,18 @@
         }
     },
     "require": {
-        "php": ">=8.1",
-        "cakephp/collection": "^5.0",
-        "cakephp/console": "^5.0",
-        "composer/composer": "^2.0",
-        "erusev/parsedown": "^1.7",
-        "nikic/php-parser": "^5.6",
-        "phpstan/phpdoc-parser": "^1.29.1",
-        "twig/markdown-extra": "^3.0",
-        "twig/twig": "^3.0"
+        "php": ">=8.2",
+        "cakephp/collection": "^5.4",
+        "cakephp/console": "^5.4",
+        "composer/composer": "^2.11",
+        "erusev/parsedown": "^1.8",
+        "nikic/php-parser": "^5.10",
+        "phpstan/phpdoc-parser": "^2.5",
+        "twig/markdown-extra": "^3.31",
+        "twig/twig": "^3.31"
     },
     "require-dev": {
-        "cakephp/cakephp-codesniffer": "^4.0"
+        "cakephp/cakephp-codesniffer": "^5.3"
     },
     "autoload": {
         "psr-4": {

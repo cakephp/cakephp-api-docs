@@ -3,6 +3,9 @@
 The CakePHP API docs allow you to build the API documentation as seen on
 https://api.cakephp.org
 
+The generator requires PHP 8.2 or newer. It parses older CakePHP source code
+without executing it.
+
 
 
 ### Running documentation generator on a CakePHP codebase
@@ -89,6 +92,7 @@ leak into public URLs. Missing assets retain a 404 response.
 After installing Composer dependencies:
 
 ```sh
+php tests/phpdoc.php
 php tests/loader.php
 php tests/generator.php
 php tests/releases.php
