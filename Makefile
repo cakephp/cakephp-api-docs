@@ -9,65 +9,36 @@ BUILD_DIR ?= ./build/api
 DEPLOY_DIR ?= ./website
 
 PHP ?= php
+DOCS_CACHE_DIR ?=
+export DOCS_CACHE_REFRESH
 COMPOSER := $(CURDIR)/composer.phar
 COMPOSER_UPDATE_FLAGS := --no-plugins --no-audit --no-security-blocking --ignore-platform-reqs
 
 .DEFAULT_GOAL := help
 
-CAKEPHP3_RELEASES := \
-	3.0|3.0.19|no-vendor \
-	3.1|3.1.14|no-vendor \
-	3.2|3.2.14|update \
-	3.3|3.3.16|update \
-	3.4|3.4.14|update \
-	3.5|3.5.18|update \
-	3.6|3.6.15|update \
-	3.7|3.7.9|update \
-	3.8|3.8.13|update \
-	3.9|3.9.10|update \
-	3.10|origin/3.x|update
+CAKEPHP3_RELEASES := $(shell $(PHP) bin/releases.php cakephp3)
 
-CAKEPHP4_RELEASES := \
-	4.0|4.0.9|update \
-	4.1|4.1.7|update \
-	4.2|4.2.10|update \
-	4.3|4.3.10|update \
-	4.4|4.4.18|update \
-	4.5|4.5.10|update \
-	4.6|origin/4.x|update
+CAKEPHP4_RELEASES := $(shell $(PHP) bin/releases.php cakephp4)
 
-CAKEPHP5_RELEASES := \
-	5.0|5.0.11|update \
-	5.1|5.1.9|update \
-	5.2|5.2.15|update \
-	5.3|5.3.7|update \
-	5.4|origin/5.x|update
+CAKEPHP5_RELEASES := $(shell $(PHP) bin/releases.php cakephp5)
 
-CAKEPHP6_RELEASES := \
-	6.0|origin/6.x|update
+CAKEPHP6_RELEASES := $(shell $(PHP) bin/releases.php cakephp6)
 
-CHRONOS_RELEASES := \
-	1.x|origin/1.x|update \
-	2.x|origin/2.x|update \
-	3.x|origin/3.x|update
+CHRONOS_RELEASES := $(shell $(PHP) bin/releases.php chronos)
 
-ELASTIC_RELEASES := \
-	2.x|origin/2.x|update \
-	3.x|origin/3.x|update \
-	4.x|origin/4.x|update
+ELASTIC_RELEASES := $(shell $(PHP) bin/releases.php elastic)
 
-QUEUE_RELEASES := \
-	1.x|origin/1.x|update \
-	2.x|origin/2.x|update
+QUEUE_RELEASES := $(shell $(PHP) bin/releases.php queue)
 
-AUTHENTICATION_RELEASES := \
-	2.x|origin/2.x|update \
-	3.x|origin/3.x|update \
-	4.x|origin/4.x|update
+AUTHENTICATION_RELEASES := $(shell $(PHP) bin/releases.php authentication)
 
-AUTHORIZATION_RELEASES := \
-	2.x|origin/2.x|update \
-	3.x|origin/3.x|update
+AUTHORIZATION_RELEASES := $(shell $(PHP) bin/releases.php authorization)
+
+RELEASE_GROUPS := CAKEPHP3 CAKEPHP4 CAKEPHP5 CAKEPHP6 CHRONOS ELASTIC QUEUE AUTHENTICATION AUTHORIZATION
+$(foreach group,$(RELEASE_GROUPS),$(if $($(group)_RELEASES),,$(error Unable to load $(group) releases; check PHP and config/releases.php)))
+
+# Releases share source checkouts; concurrent builds would race on git checkout.
+.NOTPARALLEL:
 
 release_version = $(word 1,$(subst |, ,$1))
 release_tag = $(word 2,$(subst |, ,$1))
@@ -134,6 +105,8 @@ help:
 	@echo " AUTHENTICATION_SOURCE_DIR Location of the authentication clone."
 	@echo " AUTHORIZATION_SOURCE_DIR  Location of the authorization clone."
 	@echo " BUILD_DIR                Output directory. Default: $(BUILD_DIR)"
+	@echo " DOCS_CACHE_DIR           Optional cache directory for completed release builds."
+	@echo " DOCS_CACHE_REFRESH       Change this value to refresh cached dependency resolution."
 	@echo " DEPLOY_DIR               Deployment directory. Default: $(DEPLOY_DIR)"
 	@echo ""
 	@echo "NOTE: Source directories will have their checkout branch changed."
@@ -158,18 +131,15 @@ deploy: $(DEPLOY_DIR)
 composer.phar:
 	curl -sS https://getcomposer.org/installer | php
 
-install: composer.phar
+install: vendor/autoload.php
+
+vendor/autoload.php: composer.json composer.lock composer.phar
 	$(PHP) $(COMPOSER) install
 
 define build_docs
 build-$(1)-$(5): install
-	cd $($(2)) && git checkout -f $(6)
-	$(if $(filter no-vendor,$(7)),cd $($(2)) && rm -rf ./vendor,cd $($(2)) && $(PHP) $(COMPOSER) update $(COMPOSER_UPDATE_FLAGS))
-	mkdir -p $(BUILD_DIR)/$(3)/$(5)
-	cp -r static/assets/* $(BUILD_DIR)/$(3)/$(5)
-
-	$(PHP) bin/apitool.php generate --config $(4) --version $(5) --tag $(6) \
-		--output-dir $(BUILD_DIR)/$(3)/$(5) $($(2))
+	sh bin/build-release.sh "$(PHP)" "$(COMPOSER)" "$($(2))" "$(BUILD_DIR)/$(3)/$(5)" \
+		"$(4)" "$(5)" "$(6)" "$(7)" "$(COMPOSER_UPDATE_FLAGS)" "$(DOCS_CACHE_DIR)"
 endef
 
 build-cakephp3-all: $(foreach version,$(CAKEPHP3_VERSIONS),build-cakephp-$(version))

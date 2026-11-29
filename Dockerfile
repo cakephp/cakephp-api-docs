@@ -1,4 +1,5 @@
-# Build api docs with php 8.1 requirements
+# syntax=docker/dockerfile:1
+# Build API docs with PHP 8.2
 FROM alpine:3.19 AS builder
 
 RUN apk add --no-cache \
@@ -7,7 +8,7 @@ RUN apk add --no-cache \
     git \
     make \
     openssh-client \
-    php81 \
+    php82 \
     php82-bz2 \
     php82-curl \
     php82-dom \
@@ -24,29 +25,23 @@ RUN apk add --no-cache \
 
 RUN ln -sf /usr/bin/php82 /usr/bin/php
 
-RUN mkdir /root/.ssh \
-    && ssh-keyscan -t rsa github.com >> ~/.ssh/known_hosts
-
 WORKDIR /data
+
+# Install generator dependencies independently of source, template and asset edits.
+COPY composer.json composer.lock ./
+RUN --mount=type=cache,target=/root/.composer/cache \
+    curl -sS https://getcomposer.org/installer | php \
+    && php composer.phar install --no-interaction --prefer-dist
+
 COPY . /data
 
-RUN git clone https://github.com/cakephp/cakephp.git /cakephp \
-  && git clone https://github.com/cakephp/authentication.git /authentication \
-  && git clone https://github.com/cakephp/authorization.git /authorization \
-  && git clone https://github.com/cakephp/chronos.git /chronos \
-  && git clone https://github.com/cakephp/elastic-search.git /elastic \
-  && git clone https://github.com/cakephp/queue.git /queue
-
-RUN ls -lah \
-  && make build-cakephp3-all CAKEPHP_SOURCE_DIR=/cakephp \
-  && make build-cakephp4-all CAKEPHP_SOURCE_DIR=/cakephp \
-  && make build-cakephp5-all CAKEPHP_SOURCE_DIR=/cakephp \
-  && make build-cakephp6-all CAKEPHP_SOURCE_DIR=/cakephp \
-  && make build-authentication-all AUTHENTICATION_SOURCE_DIR=/authentication \
-  && make build-authorization-all AUTHORIZATION_SOURCE_DIR=/authorization \
-  && make build-chronos-all CHRONOS_SOURCE_DIR=/chronos \
-  && make build-elastic-all ELASTIC_SOURCE_DIR=/elastic \
-  && make build-queue-all QUEUE_SOURCE_DIR=/queue
+# Change DOCS_CACHE_REFRESH to re-resolve dependencies even for unchanged source refs.
+ARG DOCS_CACHE_REFRESH=
+ENV DOCS_CACHE_DIR=/cache/docs
+RUN --mount=type=cache,target=/sources,sharing=locked \
+    --mount=type=cache,target=/cache/docs,sharing=locked \
+    --mount=type=cache,target=/root/.composer/cache,sharing=locked \
+    DOCS_CACHE_REFRESH="$DOCS_CACHE_REFRESH" sh bin/build-all.sh
 
 # nginx server
 FROM alpine:3.19

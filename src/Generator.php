@@ -21,6 +21,7 @@ use Cake\ApiDocs\Reflection\ReflectedClassLike;
 use Cake\ApiDocs\Reflection\ReflectedInterface;
 use Cake\ApiDocs\Reflection\ReflectedTrait;
 use Cake\Log\LogTrait;
+use RuntimeException;
 use Twig\Environment;
 
 class Generator
@@ -41,7 +42,14 @@ class Generator
     public function __construct(Environment $twig, string $outputDir)
     {
         $this->twig = $twig;
-        $this->outputDir = $outputDir;
+        if ($outputDir === '') {
+            throw new RuntimeException('The output directory must not be empty.');
+        }
+        // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged -- Convert filesystem warnings into useful exceptions.
+        if (!is_dir($outputDir) && !@mkdir($outputDir, 0777, true) && !is_dir($outputDir)) {
+            throw new RuntimeException(sprintf('Unable to create output directory `%s`.', $outputDir));
+        }
+        $this->outputDir = realpath($outputDir);
     }
 
     /**
@@ -186,7 +194,11 @@ class Generator
      */
     protected function renderTemplate(string $template, string $filename, array $context = []): void
     {
-        $path = getcwd() . DS . $this->outputDir . DS . $filename;
-        file_put_contents($path, $this->twig->render($template, $context));
+        $path = $this->outputDir . DIRECTORY_SEPARATOR . $filename;
+        $contents = $this->twig->render($template, $context);
+        // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged -- Convert filesystem warnings into useful exceptions.
+        if (@file_put_contents($path, $contents) !== strlen($contents)) {
+            throw new RuntimeException(sprintf('Unable to write generated file `%s`.', $path));
+        }
     }
 }
