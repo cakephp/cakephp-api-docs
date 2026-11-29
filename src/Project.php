@@ -59,7 +59,7 @@ class Project
             $this->namespaces[$namespace] = new ProjectNamespace($namespace, $namespace);
         }
 
-        $this->loader = new Loader($projectPath);
+        $this->loader = new Loader($projectPath, $config['phpVersion'] ?? null);
         $this->classLoader = $this->createClassLoader($projectPath);
 
         foreach ($this->_config['sourceDirs'] as $dir) {

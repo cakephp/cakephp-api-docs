@@ -22,6 +22,7 @@ use FilesystemIterator;
 use PhpParser\NodeTraverser;
 use PhpParser\Parser;
 use PhpParser\ParserFactory;
+use PhpParser\PhpVersion;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
@@ -37,11 +38,15 @@ class Loader
 
     /**
      * @param string $projectPath Project path
+     * @param string|null $phpVersion PHP syntax version, or null for the newest supported version
      */
-    public function __construct(string $projectPath)
+    public function __construct(string $projectPath, ?string $phpVersion = null)
     {
         $this->projectPath = $projectPath;
-        $this->parser = (new ParserFactory())->createForNewestSupportedVersion();
+        $factory = new ParserFactory();
+        $this->parser = $phpVersion === null
+            ? $factory->createForNewestSupportedVersion()
+            : $factory->createForVersion(PhpVersion::fromString($phpVersion));
     }
 
     /**

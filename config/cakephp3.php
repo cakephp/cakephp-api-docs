@@ -2,6 +2,8 @@
 
 return [
     'Project' => [
+        // Early 3.x releases use PHP 5 syntax, including curly-brace string offsets.
+        'phpVersion' => '5.6',
         'namespaces' => 'Cake',
         'sourceDirs' => ['src', 'config'],
         'exclude' => [
