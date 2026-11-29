@@ -18,6 +18,9 @@ jobs:
       - name: Build Dockerfile
         run: docker build .
 
+      - name: Verify nginx redirects
+        run: docker run --rm -v "$PWD:/app:ro" -w /app nginx:alpine sh tests/nginx.sh
+
   cs-stan:
     name: Coding Standard
     runs-on: ubuntu-latest
@@ -50,8 +53,12 @@ jobs:
       - name: Composer install
         run: composer install
 
-      - name: Run loader regression checks
-        run: php tests/loader.php
+      - name: Run regression checks
+        run: |
+          php tests/loader.php
+          php tests/generator.php
+          php tests/releases.php
+          sh tests/build-release.sh
 
       - name: Run PHP CodeSniffer
         run: vendor/bin/phpcs -q --report=checkstyle src/ | cs2pr

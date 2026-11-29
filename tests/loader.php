@@ -49,6 +49,20 @@ SOURCE);
         throw new RuntimeException('Modern syntax must still be parsed and reflected.');
     }
 
+    file_put_contents($directory . '/invalid.php', "<?php\nclass {\n");
+    try {
+        $loader->loadFile($directory . '/invalid.php', true);
+        throw new LogicException('Invalid source must fail.');
+    } catch (RuntimeException $error) {
+        if (
+            !str_contains($error->getMessage(), '/invalid.php') ||
+            !str_contains($error->getMessage(), 'line 2') ||
+            !$error->getPrevious() instanceof PhpParser\Error
+        ) {
+            throw $error;
+        }
+    }
+
     echo "Loader regression checks passed.\n";
 } finally {
     foreach (glob($directory . '/*.php') as $file) {

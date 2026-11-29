@@ -19,12 +19,14 @@ namespace Cake\ApiDocs;
 
 use Cake\ApiDocs\Reflection\ReflectedClassLike;
 use FilesystemIterator;
+use PhpParser\Error;
 use PhpParser\NodeTraverser;
 use PhpParser\Parser;
 use PhpParser\ParserFactory;
 use PhpParser\PhpVersion;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use RuntimeException;
 
 class Loader
 {
@@ -77,7 +79,16 @@ class Loader
      */
     public function loadFile(string $path, bool $inProject): array
     {
-        $stmts = $this->parser->parse(file_get_contents($path));
+        // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged -- Convert filesystem warnings into useful exceptions.
+        $contents = @file_get_contents($path);
+        if ($contents === false) {
+            throw new RuntimeException(sprintf('Unable to read source file `%s`.', $path));
+        }
+        try {
+            $stmts = $this->parser->parse($contents);
+        } catch (Error $error) {
+            throw new RuntimeException(sprintf('Unable to parse `%s`: %s', $path, $error->getMessage()), 0, $error);
+        }
 
         $traverser = new NodeTraverser();
         $visitor = new FileVisitor(new Factory(), substr($path, strlen($this->projectPath) + 1), $inProject);
