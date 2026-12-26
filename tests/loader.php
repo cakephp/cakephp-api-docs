@@ -50,6 +50,38 @@ SOURCE);
         throw new RuntimeException('Modern syntax must still be parsed and reflected.');
     }
 
+    file_put_contents($directory . '/types.php', <<<'SOURCE'
+<?php
+namespace Example;
+use Closure;
+use Other\Entity;
+use Other\Table as BaseTable;
+class Types
+{
+    protected ?Entity $entity;
+
+    public function name(Entity|Closure|string $a, BaseTable&Local $b, ?\DateTime $c, int $d): static
+    {
+    }
+}
+SOURCE);
+    $types = $loader->loadFile($directory . '/types.php', true)[0];
+    $method = $types->methods['name'];
+    $actual = array_map(fn($param) => (string)$param->type, array_values($method->params));
+    $actual[] = (string)$method->returnType;
+    $actual[] = (string)$types->properties['entity']->type;
+    $expected = [
+        '(Other\Entity | Closure | string)',
+        '(Other\Table & Example\Local)',
+        '?DateTime',
+        'int',
+        'static',
+        '?Other\Entity',
+    ];
+    if ($actual !== $expected) {
+        throw new RuntimeException('Native types must use fully qualified class names: ' . implode(', ', $actual));
+    }
+
     file_put_contents($directory . '/invalid.php', "<?php\nclass {\n");
     try {
         $loader->loadFile($directory . '/invalid.php', true);
