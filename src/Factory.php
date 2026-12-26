@@ -32,8 +32,10 @@ use Cake\ApiDocs\Reflection\ReflectedTrait;
 use Cake\ApiDocs\Reflection\Source;
 use Cake\ApiDocs\Util\DocUtil;
 use Cake\ApiDocs\Util\PrintUtil;
+use PhpParser\Node;
 use PhpParser\Node\Const_;
 use PhpParser\Node\FunctionLike;
+use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\PropertyItem;
 use PhpParser\Node\Stmt\Class_;
@@ -44,10 +46,13 @@ use PhpParser\Node\Stmt\Function_;
 use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Property;
 use PhpParser\Node\Stmt\Trait_;
+use PhpParser\NodeTraverser;
+use PhpParser\NodeVisitorAbstract;
 use PHPStan\PhpDocParser\Ast\PhpDoc\InvalidTagValueNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\MethodTagValueNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\ParamTagValueNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PropertyTagValueNode;
+use PHPStan\PhpDocParser\Ast\Type\TypeNode;
 
 class Factory
 {
@@ -200,7 +205,7 @@ class Factory
         $prop = new ReflectedProperty($propNode->name->name, $doc, $classLike->context, $source);
         $prop->owner = $classLike;
 
-        $prop->nativeType = $classNode->type ? DocUtil::parseType(PrintUtil::node($classNode->type)) : null;
+        $prop->nativeType = $classNode->type ? $this->resolveNativeType($classNode->type, $classLike->context) : null;
         $prop->type = $doc->tags['var']?->type ?? $prop->nativeType;
         $prop->default = $propNode->default ? PrintUtil::expr($propNode->default) : null;
 
@@ -365,7 +370,7 @@ class Factory
         }
 
         if ($node->getReturnType() !== null) {
-            $func->nativeReturnType = DocUtil::parseType(PrintUtil::node($node->getReturnType()));
+            $func->nativeReturnType = $this->resolveNativeType($node->getReturnType(), $func->context);
         }
         $func->returnType = $doc->tags['return']?->type ?? $func->nativeReturnType;
         $func->returnDescription = $doc->tags['return']?->description ?? '';
@@ -381,7 +386,7 @@ class Factory
         $param = new ReflectedParam($node->var->name);
 
         $tag = $this->getParamTag($param->name, $func->doc);
-        $param->nativeType = $node->type ? DocUtil::parseType(PrintUtil::node($node->type)) : null;
+        $param->nativeType = $node->type ? $this->resolveNativeType($node->type, $func->context) : null;
         if ($tag) {
             $param->type = $tag->type;
             $param->description = $tag->description;
@@ -414,5 +419,38 @@ class Factory
         }
 
         return null;
+    }
+
+    /**
+     * Parses a native type with its class names fully qualified, the same as in docblocks.
+     *
+     * @param \PhpParser\Node $type Native type node
+     * @param \Cake\ApiDocs\Reflection\Context $context Context the type is used in
+     * @return \PHPStan\PhpDocParser\Ast\Type\TypeNode
+     */
+    protected function resolveNativeType(Node $type, Context $context): TypeNode
+    {
+        $traverser = new NodeTraverser(new class ($context) extends NodeVisitorAbstract {
+            /**
+             * @param \Cake\ApiDocs\Reflection\Context $context Context the type is used in
+             */
+            public function __construct(private Context $context)
+            {
+            }
+
+            /**
+             * @inheritDoc
+             */
+            public function leaveNode(Node $node): ?Node
+            {
+                if (!$node instanceof Name || $node->isSpecialClassName()) {
+                    return null;
+                }
+
+                return new Name($this->context->resolveClassLike($node->toCodeString()));
+            }
+        });
+
+        return DocUtil::parseType(PrintUtil::node($traverser->traverse([$type])[0]));
     }
 }
